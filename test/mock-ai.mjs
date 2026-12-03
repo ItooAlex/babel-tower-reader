@@ -43,7 +43,7 @@ function buildReply(text) {
   const ps = [...text.matchAll(/<p id="(\d+)">([\s\S]*?)<\/p>/g)];
   const items = [];
   if (ps.length) {
-    for (const m of ps) items.push({ i: Number(m[1]), zh: '【测试译文】' + m[2].replace(/<[^>]+>/g, '').slice(0, 28) + '……' });
+    for (const m of ps) items.push({ i: Number(m[1]), zh: '【测试译文】' + m[2].replace(/[<>]/g, '').slice(0, 28) + '……' });
   } else {
     for (const m of ids) items.push({ i: Number(m[1]), zh: '【测试译文】' + m[2].slice(0, 24) + '……' });
   }

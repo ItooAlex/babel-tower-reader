@@ -228,6 +228,19 @@ function basicAuthHeader(username, password) {
 
 let approvalsLoaded = false;
 let endpointApprovals = {};
+const approvedRequestOrigins = new Set();
+
+function rememberApprovedOrigin(input) {
+  try {
+    approvedRequestOrigins.add(new URL(String(input)).origin);
+  } catch {
+    /* 非法地址不进入允许集合 */
+  }
+}
+
+function isApprovedRequestOrigin(url) {
+  return Boolean(url && approvedRequestOrigins.has(url.origin));
+}
 
 function approvalsFile() {
   return userDataFile('endpoint-approvals.json');
@@ -265,14 +278,24 @@ async function confirmHost(kind, url) {
 async function approveAiHost(providerId, url) {
   const provider = providerById(providerId);
   if (!provider) throw new Error('未知的 AI 服务商');
-  if (isPrivateHost(url.hostname)) return;
+  if (isPrivateHost(url.hostname)) {
+    rememberApprovedOrigin(url);
+    return;
+  }
   const defaultHost = provider.baseUrl ? new URL(provider.baseUrl).host : '';
-  if (url.host === defaultHost) return;
+  if (url.host === defaultHost) {
+    rememberApprovedOrigin(url);
+    return;
+  }
   loadApprovals();
-  if (endpointApprovals[providerId]?.host === url.host) return;
+  if (endpointApprovals[providerId]?.host === url.host) {
+    rememberApprovedOrigin(url);
+    return;
+  }
   if (!(await confirmHost(' AI 请求', url))) throw new Error('已取消：未授权新的 AI 服务地址');
   endpointApprovals[providerId] = { host: url.host, baseUrl: url.toString() };
   persistApprovals();
+  rememberApprovedOrigin(url);
 }
 
 let syncConfigCache;
@@ -284,6 +307,7 @@ function loadSyncConfig() {
   if (syncConfigCache !== undefined) return syncConfigCache;
   const raw = readJson(syncConfigFile(), null);
   syncConfigCache = raw && typeof raw === 'object' ? raw : null;
+  if (syncConfigCache?.baseUrl) rememberApprovedOrigin(syncConfigCache.baseUrl);
   return syncConfigCache;
 }
 
@@ -295,6 +319,7 @@ async function saveSyncConfig(input) {
   if (!isPrivateHost(url.hostname) && (!existing || new URL(existing.baseUrl).host !== url.host)) {
     if (!(await confirmHost('同步请求', url))) return false;
   }
+  rememberApprovedOrigin(url);
   const next = {
     baseUrl: url.toString().replace(/\/+$/, ''),
     username,
@@ -341,6 +366,10 @@ function doRequest(opts, onData, onRequest) {
       }
       if (url.protocol !== 'http:' && url.protocol !== 'https:') {
         finish({ status: 0, text: '', error: 'unsupported url scheme' });
+        return;
+      }
+      if (!isApprovedRequestOrigin(url)) {
+        finish({ status: 0, text: '', error: 'request origin not approved' });
         return;
       }
 

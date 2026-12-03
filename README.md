@@ -240,7 +240,7 @@ node test/electron-ui.mjs          # 导入、双语、查词、入库
 - 同步是“手动/启动时”触发，最多每 30 分钟一次；没有后台常驻或退出时同步
 - FSRS 目前使用官方 FSRS-6 默认权重；复习日志已经落库，但还没有做基于个人历史的最小化参数训练
 - v1.1.0 把 IndexedDB 升到版本 3；1.0.4 及更早版本不能直接打开同一份数据，降级前请先导出备份
-- Android 端 AI 请求走原生 HTTP，无流式输出（首字延迟略高，结果一致）
+- Android 端 AI 请求由 WebView 直接发起，无流式输出（首字延迟略高，结果一致）
 - Android 默认只允许 HTTPS；局域网明文 HTTP 仅放行回环地址，Ollama/WebDAV 请用 HTTPS 或反向代理
 - Android 端尚未完成原生网络 broker；Key 在 Android Keystore 中静态加密，但 WebView 发起请求时仍会在 JS 层持有明文
 - Windows 与 Android 构建均未做商业代码签名；正式分发前请自行签名

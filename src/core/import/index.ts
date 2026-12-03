@@ -91,8 +91,8 @@ export async function importFile(file: File, onProgress?: (msg: string) => void)
   } else if (format === 'fb2') {
     const text = decodeText(buffer);
     bundle = parseFb2(text, id);
-    const m = text.match(/<book-title[^>]*>([\s\S]*?)<\/book-title>/i);
-    title = m?.[1]?.replace(/<[^>]+>/g, '').trim() || baseName;
+    const fb2Doc = new DOMParser().parseFromString(text, 'application/xml');
+    title = fb2Doc.querySelector('book-title')?.textContent?.trim() || baseName;
     const a = text.match(/<author>[\s\S]*?<last-name>([\s\S]*?)<\/last-name>[\s\S]*?<first-name>([\s\S]*?)<\/first-name>/i);
     if (a) author = `${a[2].trim()} ${a[1].trim()}`;
     const cov = text.match(/<coverpage>[\s\S]*?l:href="#([^"]+)"/i);

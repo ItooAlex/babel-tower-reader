@@ -9,6 +9,10 @@ function esc(s?: string | null): string {
   return escapeHtml(String(s ?? ''));
 }
 
+function htmlText(value: string): string {
+  return new DOMParser().parseFromString(String(value ?? ''), 'text/html').body.textContent ?? '';
+}
+
 function highlightWord(sentence: string, word: string): string {
   if (!sentence) return '';
   const safe = esc(sentence);
@@ -47,7 +51,7 @@ function fieldValues(v: VocabEntry): string[] {
 
 /** Anki 的字段校验和：取 sha1 前 8 位十六进制转整数 */
 async function fieldChecksum(value: string): Promise<number> {
-  const plain = value.replace(/<[^>]+>/g, '').trim();
+  const plain = htmlText(value).trim();
   const hex = (await sha1(plain)).slice(0, 8);
   return parseInt(hex, 16) || 0;
 }
@@ -192,7 +196,7 @@ export async function buildApkg(entries: VocabEntry[], cfg: AnkiConfig): Promise
     const guid = identity.slice(0, 12);
     const noteId = 1_600_000_000_000 + (parseInt(identity.slice(12, 24), 16) % 100_000_000_000);
     const csum = await fieldChecksum(flds[0]);
-    const sfld = flds[0].replace(/<[^>]+>/g, '');
+    const sfld = htmlText(flds[0]);
     const tags = Array.from(new Set(['babel', ...(v.tags ?? [])])).join(' ');
 
     db.run(

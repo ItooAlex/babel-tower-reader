@@ -77,7 +77,7 @@ export async function parseEpub(buffer: ArrayBuffer, bookId: string): Promise<Ep
     '';
   const language = textOf(metadata, 'dc:language') || textOf(metadata, 'language') || 'en';
   const publisher = textOf(metadata, 'dc:publisher') || textOf(metadata, 'publisher');
-  const description = (textOf(metadata, 'dc:description') || textOf(metadata, 'description') || '').replace(/<[^>]+>/g, '').slice(0, 600);
+  const description = (textOf(metadata, 'dc:description') || textOf(metadata, 'description') || '').slice(0, 600);
 
   // ---- manifest ----
   interface Item {
