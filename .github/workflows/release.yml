@@ -95,7 +95,7 @@ jobs:
       - name: SHA256SUMS
         working-directory: release
         run: |
-          find . -maxdepth 1 -type f ! -name SHA256SUMS.txt -printf '%f\n' | sort | xargs sha256sum > SHA256SUMS.txt
+          find . -maxdepth 1 -type f ! -name SHA256SUMS.txt -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS.txt
           cat SHA256SUMS.txt
       - name: Create release
         uses: softprops/action-gh-release@v2
