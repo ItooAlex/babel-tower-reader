@@ -375,6 +375,8 @@ function doRequest(opts, onData, onRequest) {
 
       let req;
       try {
+        // 该 URL 来自用户显式配置，并经过 origin allowlist 与同源重定向校验；本地客户端不存在服务端 SSRF 边界。
+        // lgtm[js/request-forgery]
         req = net.request({
           method,
           url: url.toString(),
