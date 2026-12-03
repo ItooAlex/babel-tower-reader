@@ -1,0 +1,41 @@
+name: Bootstrap repository
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/bootstrap.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  import:
+    name: Import full source tree
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Download source archive
+        run: |
+          curl -L --fail --retry 3 -o repo.zip 'https://aka.doubaocdn.com/s/SQDAQMTsVZ'
+          ls -lh repo.zip
+      - name: Expand archive
+        run: |
+          mkdir -p repo
+          unzip -q repo.zip -d repo
+          test -f repo/package.json
+      - name: Replace tracked tree
+        run: |
+          rsync -a --exclude='.git' repo/ ./
+          rm -rf repo repo.zip
+      - name: Commit imported tree
+        run: |
+          git config user.name 'ItooAlex'
+          git config user.email '15969174+ItooAlex@users.noreply.github.com'
+          git add -A
+          git commit -m 'chore: import full v1.1.0 source [skip ci]' || echo 'no changes'
+          git push origin HEAD:main
