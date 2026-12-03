@@ -1,0 +1,57 @@
+name: Bump version to 1.1.1
+
+on:
+  push:
+    paths:
+      - '.version-bump-trigger'
+
+permissions:
+  contents: write
+
+jobs:
+  bump:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Bump version
+        run: |
+          node <<'NODE'
+          const fs = require('fs');
+          const read = (p) => fs.readFileSync(p, 'utf8');
+          const write = (p, s) => fs.writeFileSync(p, s);
+
+          const pkg = JSON.parse(read('package.json'));
+          pkg.version = '1.1.1';
+          write('package.json', JSON.stringify(pkg, null, 2) + '\n');
+
+          const lock = JSON.parse(read('package-lock.json'));
+          lock.version = '1.1.1';
+          if (lock.packages && lock.packages['']) lock.packages[''].version = '1.1.1';
+          write('package-lock.json', JSON.stringify(lock, null, 2) + '\n');
+
+          let gradle = read('android/app/build.gradle');
+          gradle = gradle.replace(/versionCode 7/, 'versionCode 8').replace(/versionName "1\.1\.0"/, 'versionName "1.1.1"');
+          write('android/app/build.gradle', gradle);
+
+          let zh = read('README.md');
+          zh = zh.replace('状态：v1.1.0', '状态：v1.1.1');
+          write('README.md', zh);
+
+          let en = read('README.en.md');
+          en = en.replace('Status: v1.1.0', 'Status: v1.1.1');
+          write('README.en.md', en);
+
+          let changelog = read('CHANGELOG.md');
+          if (!changelog.includes('## [1.1.1]')) {
+            changelog = changelog.replace('## [1.1.0] - 2026-12-03', `## [1.1.1] - 2026-12-03\n\n### Fixed\n\n- Electron broker requests are restricted to origins approved by the AI/WebDAV configuration flow; redirects remain same-origin only.\n- EPUB/FB2 metadata and Anki text fields now use DOM text extraction instead of regex HTML stripping.\n- Corrected the Android network documentation to match the current WebView request path.\n\n### Changed\n\n- Android versionCode 8 / versionName 1.1.1.\n\n## [1.1.0] - 2026-12-03`);
+            changelog = changelog.replace('[1.1.0]: https://github.com/ItooAlex/babel-tower-reader/compare/v1.0.5...v1.1.0', '[1.1.1]: https://github.com/ItooAlex/babel-tower-reader/compare/v1.1.0...v1.1.1\n[1.1.0]: https://github.com/ItooAlex/babel-tower-reader/compare/v1.0.5...v1.1.0');
+            write('CHANGELOG.md', changelog);
+          }
+          NODE
+      - name: Commit and push
+        run: |
+          git config user.name 'ItooAlex'
+          git config user.email '15969174+ItooAlex@users.noreply.github.com'
+          git add package.json package-lock.json android/app/build.gradle README.md README.en.md CHANGELOG.md
+          git commit -m 'chore: release v1.1.1'
+          git push origin HEAD:main
