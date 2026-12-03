@@ -1,7 +1,7 @@
 {
   "name": "babel-tower-reader",
   "productName": "巴别塔阅读",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "private": true,
   "description": "Local-first AI-assisted EPUB reader — bilingual reading, vocabulary, Anki export, cross-device sync.",
   "author": "ItooAlex",

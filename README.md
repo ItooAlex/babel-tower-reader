@@ -7,7 +7,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Latest release](https://img.shields.io/github/v/release/ItooAlex/babel-tower-reader)](https://github.com/ItooAlex/babel-tower-reader/releases)
 
-> 状态：v1.1.0。Windows 便携版可直接运行；Android 目前提供 debug/beta APK。两者都未做商业代码签名，安装时系统可能提示未知开发者。
+> 状态：v1.1.1。Windows 便携版可直接运行；Android 目前提供 debug/beta APK。两者都未做商业代码签名，安装时系统可能提示未知开发者。
 >
 > 名称说明：本项目与任何其他名为 “Babel Reader” 的产品或组织无关联。仓库名使用 `babel-tower-reader` 以降低混淆；正式商用或上架应用商店前请自行完成商标检索。
 

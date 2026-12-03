@@ -2,6 +2,18 @@
 
 All notable changes are documented here. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning follows [Semantic Versioning](https://semver.org/).
 
+## [1.1.1] - 2026-12-03
+
+### Fixed
+
+- Electron broker requests are restricted to origins approved by the AI/WebDAV configuration flow; redirects remain same-origin only.
+- EPUB/FB2 metadata and Anki text fields now use DOM text extraction instead of regex HTML stripping.
+- Corrected the Android network documentation to match the current WebView request path.
+
+### Changed
+
+- Android versionCode 8 / versionName 1.1.1.
+
 ## [1.1.0] - 2026-12-03
 
 ### Security
@@ -51,5 +63,6 @@ All notable changes are documented here. Format follows [Keep a Changelog](https
 - New icon set for Windows, Android, favicon and splash.
 - Windows portable build and Android debug build.
 
+[1.1.1]: https://github.com/ItooAlex/babel-tower-reader/compare/v1.1.0...v1.1.1
 [1.1.0]: https://github.com/ItooAlex/babel-tower-reader/compare/v1.0.5...v1.1.0
 [1.0.5]: https://github.com/ItooAlex/babel-tower-reader/releases/tag/v1.0.5

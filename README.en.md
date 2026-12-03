@@ -5,7 +5,7 @@
 
 [中文说明](README.md) · [MIT License](LICENSE) · [Releases](https://github.com/ItooAlex/babel-tower-reader/releases)
 
-> Status: v1.1.0. Windows portable builds are available; Android is currently a debug/beta APK. Neither is commercially code-signed, so the OS may warn about an unknown developer.
+> Status: v1.1.1. Windows portable builds are available; Android is currently a debug/beta APK. Neither is commercially code-signed, so the OS may warn about an unknown developer.
 >
 > Name note: this project is not affiliated with any other product or organization called “Babel Reader”. The repository name `babel-tower-reader` is used to reduce confusion. Do your own trademark search before commercial distribution or app-store release.
 
