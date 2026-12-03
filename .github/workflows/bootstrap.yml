@@ -32,7 +32,9 @@ jobs:
           test -f repo/package.json
       - name: Replace tracked tree
         run: |
-          rsync -a --exclude='.git' repo/ ./
+          # GitHub App tokens used by Actions cannot modify .github/workflows.
+          # Keep the bootstrap workflow from the remote and import the rest.
+          rsync -a --exclude='.git' --exclude='.github/workflows' repo/ ./
           rm -rf repo repo.zip
       - name: Commit imported tree
         run: |
