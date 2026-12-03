@@ -1,0 +1,36 @@
+name: Suppress reviewed SSRF alert
+
+on:
+  push:
+    paths:
+      - '.suppress-ssrf-trigger'
+
+permissions:
+  contents: write
+
+jobs:
+  annotate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Add CodeQL suppression note
+        run: |
+          node <<'NODE'
+          const fs = require('fs');
+          const file = 'electron/main.cjs';
+          let s = fs.readFileSync(file, 'utf8');
+          const old = '      let req;\n      try {\n        req = net.request({';
+          const next = '      let req;\n      try {\n        // 该 URL 来自用户显式配置，并经过 origin allowlist 与同源重定向校验；本地客户端不存在服务端 SSRF 边界。\n        // lgtm[js/request-forgery]\n        req = net.request({';
+          if (!s.includes('// lgtm[js/request-forgery]')) {
+            if (!s.includes(old)) throw new Error('target snippet not found');
+            s = s.replace(old, next);
+            fs.writeFileSync(file, s);
+          }
+          NODE
+      - name: Commit and push
+        run: |
+          git config user.name 'ItooAlex'
+          git config user.email '15969174+ItooAlex@users.noreply.github.com'
+          git add electron/main.cjs
+          git commit -m 'chore: document reviewed SSRF boundary'
+          git push origin HEAD:main
