@@ -1,0 +1,103 @@
+{
+  "name": "babel-tower-reader",
+  "productName": "巴别塔阅读",
+  "version": "1.1.0",
+  "private": true,
+  "description": "Local-first AI-assisted EPUB reader — bilingual reading, vocabulary, Anki export, cross-device sync.",
+  "author": "ItooAlex",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ItooAlex/babel-tower-reader.git"
+  },
+  "homepage": "https://github.com/ItooAlex/babel-tower-reader#readme",
+  "bugs": {
+    "url": "https://github.com/ItooAlex/babel-tower-reader/issues"
+  },
+  "type": "module",
+  "main": "electron/main.cjs",
+  "engines": {
+    "node": ">=24",
+    "npm": ">=10"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "preview": "vite preview",
+    "electron:dev": "concurrently -k \"vite\" \"wait-on tcp:5173 && cross-env VITE_DEV_SERVER_URL=http://localhost:5173 electron .\"",
+    "electron:build": "npm run build && electron-builder --win",
+    "electron:portable": "npm run build && electron-builder --win portable",
+    "cap:sync": "npm run build && cap sync android",
+    "android:open": "cap open android",
+    "android:build": "npm run build && cap sync android && cd android && gradlew.bat assembleDebug"
+  },
+  "dependencies": {
+    "@capacitor/filesystem": "^7.1.9",
+    "@capacitor/share": "^7.0.4",
+    "jszip": "^3.10.2",
+    "react": "^19.1.1",
+    "react-dom": "^19.1.1",
+    "sql.js": "^1.13.0",
+    "ts-fsrs": "^6.0.1",
+    "zustand": "^5.0.8"
+  },
+  "devDependencies": {
+    "@capacitor/android": "^7.4.3",
+    "@capacitor/cli": "^7.4.3",
+    "@capacitor/core": "^7.4.3",
+    "@types/react": "^19.1.10",
+    "@types/react-dom": "^19.1.7",
+    "@types/sql.js": "^1.4.9",
+    "@vitejs/plugin-react": "^5.0.0",
+    "concurrently": "^9.2.0",
+    "cross-env": "^10.0.0",
+    "electron": "^37.2.6",
+    "electron-builder": "^26.0.12",
+    "puppeteer-core": "^26.0.0",
+    "typescript": "^5.9.2",
+    "vite": "^7.1.3",
+    "vitest": "^3.2.7",
+    "wait-on": "^8.0.4"
+  },
+  "build": {
+    "appId": "com.babel.reader",
+    "productName": "BabelReader",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "dist/**/*",
+      "electron/**/*",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "shortcutName": "巴别塔阅读"
+    },
+    "portable": {
+      "artifactName": "BabelReader-${version}-portable.exe"
+    }
+  }
+}

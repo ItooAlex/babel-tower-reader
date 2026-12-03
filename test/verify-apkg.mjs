@@ -1,0 +1,52 @@
+import JSZip from 'jszip';
+import initSqlJs from 'sql.js';
+import { readFileSync, readdirSync } from 'node:fs';
+import { resolve, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { createRequire } from 'node:module';
+
+const here = dirname(fileURLToPath(import.meta.url));
+const require = createRequire(import.meta.url);
+const dl = resolve(here, 'downloads');
+const file = readdirSync(dl).find((f) => f.endsWith('.apkg'));
+if (!file) throw new Error('no apkg');
+const buf = readFileSync(resolve(dl, file));
+const zip = await JSZip.loadAsync(buf);
+console.log('apkg:', file, buf.length, 'bytes');
+console.log('entries:', Object.keys(zip.files).join(', '));
+
+const db = await zip.file('collection.anki2').async('nodebuffer');
+console.log('collection.anki2:', db.length, 'header:', db.subarray(0, 16).toString('utf8'));
+
+const SQL = await initSqlJs({ locateFile: (f) => resolve(require.resolve('sql.js'), '..', f) });
+const conn = new SQL.Database(db);
+const q = (sql) => {
+  const st = conn.prepare(sql);
+  const rows = [];
+  while (st.step()) rows.push(st.getAsObject());
+  st.free();
+  return rows;
+};
+console.log('tables:', q("select name from sqlite_master where type='table'").map((r) => r.name).join(','));
+const notes = q('select id, mid, flds, tags, sfld, csum from notes');
+console.log('notes:', notes.length);
+const fields = notes[0].flds.split('\x1f');
+console.log('field count:', fields.length, 'values:', fields.map((f) => f.slice(0, 24)));
+console.log('tags:', JSON.stringify(notes[0].tags), 'sfld:', notes[0].sfld, 'csum:', notes[0].csum);
+const col = q('select models, decks, dconf, conf, crt, ver from col')[0];
+console.log('col.ver:', col.ver, 'models len:', col.models.length);
+const models = JSON.parse(col.models);
+const mid = Object.keys(models)[0];
+const m = models[mid];
+console.log('model:', m.name, 'type:', m.type, 'flds:', m.flds.map((f) => f.name).join('|'));
+console.log('tmpls:', m.tmpls.length, 'qfmt len:', m.tmpls[0].qfmt.length, 'afmt len:', m.tmpls[0].afmt.length);
+console.log('css len:', m.css.length);
+console.log('req:', JSON.stringify(m.req));
+const decks = JSON.parse(col.decks);
+console.log('decks:', Object.values(decks).map((d) => d.name).join(','));
+console.log('cards:', q('select count(*) c from cards')[0].c, 'due:', q('select due,type,queue,ivl,factor from cards limit 1')[0]);
+console.log('--- qfmt ---');
+console.log(m.tmpls[0].qfmt);
+console.log('--- afmt (前 400) ---');
+console.log(m.tmpls[0].afmt.slice(0, 400));
+conn.close();

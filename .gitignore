@@ -1,0 +1,52 @@
+# 依赖与构建产物
+node_modules/
+dist/
+release/
+.vite/
+coverage/
+*.tsbuildinfo
+*.log
+
+# 本地环境与凭据（绝不入库）
+.env
+.env.*
+!.env.example
+secrets.json
+allowed-folders.json
+sync-config.json
+endpoint-approvals.json
+*.jks
+*.keystore
+*.p12
+*.pfx
+
+# 应用生成的用户数据
+*.babelbak
+*.apkg
+docs/internal/
+
+# 测试生成物
+test/shots/
+test/downloads/
+test/tmp-*/
+test/tmp-*
+test/stream-body.json
+test/mock-ai.err
+
+# 系统与编辑器
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Android 生成物
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+android/app/src/main/assets/public/
+android/app/src/main/assets/capacitor.config.json
+android/app/src/main/assets/capacitor.plugins.json
+android/app/google-services.json
