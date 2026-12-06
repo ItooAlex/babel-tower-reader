@@ -35,8 +35,8 @@
     "android:build": "npm run build && cap sync android && cd android && gradlew.bat assembleDebug"
   },
   "dependencies": {
-    "@capacitor/filesystem": "^7.1.9",
-    "@capacitor/share": "^7.0.4",
+    "@capacitor/filesystem": "^9.0.0",
+    "@capacitor/share": "^9.0.2",
     "jszip": "^3.10.2",
     "react": "^19.1.1",
     "react-dom": "^19.1.1",
